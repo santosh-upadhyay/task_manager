@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block header %}Admin Dashboard{% endblock %}
+{% block content %}
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+    <div class="bg-white border border-slate-200 rounded-xl p-4">
+      <div class="text-sm text-slate-500">New</div>
+      <div class="text-2xl font-semibold">{{ status_counts.NEW|default:0 }}</div>
+    </div>
+    <div class="bg-white border border-slate-200 rounded-xl p-4">
+      <div class="text-sm text-slate-500">In progress</div>
+      <div class="text-2xl font-semibold">{{ status_counts.IN_PROGRESS|default:0 }}</div>
+    </div>
+    <div class="bg-white border border-slate-200 rounded-xl p-4">
+      <div class="text-sm text-slate-500">Done</div>
+      <div class="text-2xl font-semibold">{{ status_counts.DONE|default:0 }}</div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    <div class="bg-white border border-slate-200 rounded-xl p-4">
+      <div class="font-semibold mb-2">Completed Tasks (last 7 days)</div>
+      <canvas id="completedChart" height="120"></canvas>
+    </div>
+    <div class="bg-white border border-slate-200 rounded-xl p-4">
+      <div class="font-semibold mb-2">Top Employees by Time</div>
+      <canvas id="timeChart" height="120"></canvas>
+      <div class="mt-3 text-xs text-slate-500">Time includes all stopped sessions.</div>
+    </div>
+  </div>
+
+  <script>
+    const completed = {{ completed_by_day|safe }};
+    const labels = completed.map(x => x.day);
+    const counts = completed.map(x => x.count);
+    new Chart(document.getElementById("completedChart"), {
+      type: "line",
+      data: { labels, datasets: [{ label: "Completed", data: counts, borderColor: "#0f172a", backgroundColor: "rgba(15,23,42,0.15)" }] },
+      options: { responsive: true, plugins: { legend: { display: false } } }
+    });
+
+    const timeByEmployee = {{ time_by_employee|safe }};
+    const empLabels = timeByEmployee.map(x => x.name);
+    const empSeconds = timeByEmployee.map(x => x.seconds);
+    new Chart(document.getElementById("timeChart"), {
+      type: "bar",
+      data: { labels: empLabels, datasets: [{ label: "Seconds", data: empSeconds, backgroundColor: "#334155" }] },
+      options: { responsive: true, plugins: { legend: { display: false } } }
+    });
+  </script>
+{% endblock %}
+

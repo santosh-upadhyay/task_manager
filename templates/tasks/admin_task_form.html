@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Task{% endblock %}
+{% block header %}{% if mode == "create" %}Create Task{% else %}Edit Task{% endif %}{% endblock %}
+{% block content %}
+  <div class="bg-white border border-slate-200 rounded-xl p-6 max-w-2xl">
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+      <div>
+        <label class="block text-sm font-medium text-slate-700">Title</label>
+        <input name="title" value="{{ form.title.value|default:'' }}" class="mt-1 w-full rounded-lg border-slate-300" required />
+        {% for err in form.title.errors %}<div class="text-sm text-rose-700 mt-1">{{ err }}</div>{% endfor %}
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700">Description</label>
+        <textarea name="description" rows="4" class="mt-1 w-full rounded-lg border-slate-300">{{ form.description.value|default:'' }}</textarea>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700">Assign to</label>
+          <select name="assigned_to" class="mt-1 w-full rounded-lg border-slate-300">
+            <option value="">Unassigned</option>
+            {% for u in form.fields.assigned_to.queryset %}
+              <option value="{{ u.id }}" {% if form.assigned_to.value|stringformat:"s" == u.id|stringformat:"s" %}selected{% endif %}>
+                {{ u.first_name }} {{ u.last_name }} ({{ u.email }})
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700">Status</label>
+          <select name="status" class="mt-1 w-full rounded-lg border-slate-300">
+            {% for value,label in form.fields.status.choices %}
+              <option value="{{ value }}" {% if form.status.value == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <button class="px-4 py-2 rounded-lg bg-slate-900 text-white hover:bg-slate-800">Save</button>
+        <a class="px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-50" href="{% url 'admin_task_list' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}
+
